@@ -1,91 +1,85 @@
-<!DOCTYPE html>
-<html lang="sl">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>vičtesti - Obvestilo</title>
-    <style>
-        /* Gimnazija Vič inspired palette */
-        :root {
-            --vic-blue: #1a2a44;
-            --vic-accent: #f0f4f8;
-            --text-color: #333;
-            --warning-red: #b30000;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--vic-accent);
-            color: var(--text-color);
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            text-align: center;
-        }
-
-        .container {
-            background: white;
-            padding: 3rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            max-width: 600px;
-            width: 90%;
-            border-top: 8px solid var(--vic-blue);
-        }
-
-        header h1 {
-            color: var(--vic-blue);
-            font-size: 2.5rem;
-            margin-bottom: 1.5rem;
-            letter-spacing: -1px;
-        }
-
-        .message {
-            line-height: 1.6;
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
-        }
-
-        .status-badge {
-            display: inline-block;
-            background-color: var(--warning-red);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            margin-bottom: 1rem;
-        }
-
-        footer {
-            font-size: 0.85rem;
-            color: #777;
-            margin-top: 2rem;
-            border-top: 1px solid #eee;
-            padding-top: 1rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f243a">
+  <title>Krvavec — Interactive 3D Ski Map</title>
+  <meta name="description" content="Explore the slopes, ski lifts and alpine lodges of Krvavec, Slovenia, on an interactive 3D winter map.">
+  <link rel="icon" href="/rtc-krvavec.png" type="image/png">
+  <link rel="preload" href="/data/alps.webp" as="image" crossorigin="anonymous">
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-
-    <div class="container">
-        <div class="status-badge">DOSTOP ONEMOGOČEN</div>
-        <header>
-            <h1>Vičtesti</h1>
-        </header>
-        
-        <div class="message">
-            <p>Spletna stran <strong>vičtesti</strong> trenutno ni dostopna, saj <strong>Dijaška skupnost Gimnazije Vič (DSGV)</strong> ni poravnala denarnih obveznosti, potrebnih za vzdrževanje domene v skladu z dogovorom.</p>
-            
-            <p>Za nevšečnosti se uporabnikom opravičujemo. Spletna stran bo ponovno na voljo takoj, ko bodo vse finančne obveznosti poravnane.</p>
-        </div>
-
-        <footer>
-            &copy; 2026 vičtesti | Sistemsko obvestilo
-        </footer>
+  <main>
+    <div id="map" aria-label="Interactive 3D ski map of Krvavec. Drag to rotate. Scroll to explore."></div>
+    <div id="routes"></div>
+    <div class="wash"></div>
+    <div id="markers" aria-label="Map markers"></div>
+    <header>
+      <button class="brand" data-chapter="0" aria-label="Krvavec home"><img src="/rtc-krvavec.png" width="64" height="68" alt=""></button>
+      <nav id="sections" aria-label="Explore the resort">
+        <button data-chapter="0" aria-current="true">Overview</button>
+        <button data-chapter="1">Slopes</button>
+        <button data-chapter="2">Ski lifts</button>
+        <button data-chapter="3">Lodges</button>
+      </nav>
+      <div class="buttons">
+        <button id="layers" class="glass pill" aria-controls="layer-list" aria-expanded="false"><i data-icon="Layers"></i>Map layers</button>
+        <button id="fullscreen" class="glass circle" aria-label="Enter fullscreen" title="Enter fullscreen"><i data-icon="Maximize"></i></button>
+        <button id="menu-button" class="glass circle" aria-controls="sections" aria-expanded="false" aria-label="Sections"><i data-icon="Menu"></i></button>
+      </div>
+      <section id="layer-list" class="glass" hidden>
+        <div class="popup-head"><strong>Map layers</strong><button class="close" aria-label="Close layers"><i data-icon="X"></i></button></div>
+        <button data-layer="runs"><i data-icon="Route"></i>Slopes<span></span></button>
+        <button data-layer="lifts"><i data-icon="CableCar"></i>Ski lifts<span></span></button>
+        <button data-layer="peaks"><i data-icon="MountainSnow"></i>Peaks<span></span></button>
+        <button data-layer="lodges"><i data-icon="House"></i>Lodges<span></span></button>
+        <button data-layer="numbers"><i data-icon="Tags"></i>Route numbers<span></span></button>
+        <button id="info"><i data-icon="Info"></i>Map guide & credits<i data-icon="ChevronRight"></i></button>
+      </section>
+    </header>
+    <div id="intro">
+      <div class="location"><svg class="flag" width="25" height="16" viewBox="0 0 30 18" xmlns="http://www.w3.org/2000/svg"><path fill="white" d="M0 0h30v18H0z"/><path fill="#1354ba" d="M0 6h30v6H0z"/><path fill="#ee293e" d="M0 12h30v6H0z"/><path d="M4 3.2Q7 2 10 3.2L9.7 7Q9 9 7 9.7Q5 9 4.3 7Z" fill="#1856bd" stroke="#ef394a" stroke-width=".6"/><path d="M4.7 7 5.9 5.4 6.1 6 7 4.4 7.9 6 8.1 5.4 9.4 7Q7.1 11 4.7 7Z" fill="white"/></svg>Slovenia<span></span>Kamnik–Savinja Alps</div>
+      <h1>Krvavec</h1>
+      <div class="stats">
+        <span><i data-icon="MountainSnow"></i>1,971 m</span>
+        <span><i data-icon="Route"></i>30 km of slopes</span>
+        <span><i data-icon="CableCar"></i>13 lifts</span>
+      </div>
     </div>
-
+    <aside id="panels"></aside>
+    <div class="controls">
+      <button id="north" class="glass circle" title="Orient north" aria-label="Orient north">
+        <svg width="32" height="32" viewBox="0 0 32 32"><path d="M16 1 21 16H11Z" fill="var(--orange)"/><path d="M16 31 21 16H11Z" fill="white"/></svg>
+      </button>
+      <div class="glass zoom">
+        <button id="in" title="Zoom in" aria-label="Zoom in"><i data-icon="Plus"></i></button>
+        <button id="out" title="Zoom out" aria-label="Zoom out"><i data-icon="Minus"></i></button>
+      </div>
+      <button id="reset" class="glass circle" title="Reset view" aria-label="Reset view"><i data-icon="Focus"></i></button>
+    </div>
+    <footer>
+      <button id="explore"><span class="circle"><i data-icon="ArrowDown"></i></span><b>Scroll to explore</b></button>
+      <div class="legend glass" aria-label="Filter routes">
+        <button data-layer="easy"><span></span>Easy</button>
+        <button data-layer="intermediate"><span></span>Intermediate</button>
+        <button data-layer="advanced"><span></span>Advanced</button>
+        <button data-layer="lifts"><span></span>Ski lift</button>
+      </div>
+      <div id="position"><strong>01</strong><span></span>04</div>
+    </footer>
+    <div class="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><button aria-label="Map guide and credits" title="Map guide and credits"><i data-icon="Info"></i></button></div>
+    <dialog id="guide" class="glass">
+      <div class="popup-head"><strong>Map guide</strong><button class="close" aria-label="Close guide"><i data-icon="X"></i></button></div>
+      <p>Scroll through the resort or use the sections above. Drag to rotate and tilt the terrain. Use + and − to zoom, or pinch with two fingers. Select a route or landmark to move closer.</p>
+      <p>Use the legend to filter routes by difficulty. The compass points north. The reset button restores the current view.</p>
+      <p>Elevations and routes are approximate. For closures, snow conditions and the official ski map, check <a href="https://www.rtc-krvavec.si/krvavec-live" target="_blank" rel="noopener">RTC Krvavec</a>.</p>
+      <h3>Map credits</h3>
+      <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</small>
+    </dialog>
+  </main>
+  <div id="scroll" aria-hidden="true"></div>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
